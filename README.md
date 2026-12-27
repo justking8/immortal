@@ -97,7 +97,7 @@ JavLibrary 榜单、女修榜和 X1080 的 Cloudflare Turnstile 挑战需要过�
 docker run -d --name trawl --restart unless-stopped \
   -p 8191:8191 --shm-size 1g \
   -e SESSION_CACHE_DRIVER=memory -e BROWSER_POOL_SIZE=1 \
-  -e SCRAPE_MAX_TIMEOUT_MS=60000 \
+  -e SCRAPE_MAX_TIMEOUT_MS=90000 \
   ghcr.io/germondai/trawl:2.0.1-baseline
 ```
 
