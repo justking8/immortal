@@ -92,7 +92,7 @@ curl -X POST "http://<IP>:8000/api/v1/users/?username=admin&password=你的密�
 | 2 媒体服务器 | **Emby / Jellyfin / Plex / 极影视** 四选一，各填自己的地址与凭据（Emby、Jellyfin 用 API Key，Plex 用 X-Plex-Token，极影视用 Cookie） | 「番号是否已在库」判断失效，可能重复下载；Emby 缺失还会丢演员资料回填与观影统计（可选） |
 | 3 下载器 | qBittorrent / Transmission / CloudDrive / 极空间迅雷 pan-cli 代理，四种任选其一，均含**保存目录** | 订阅不会自动下载（可选） |
 | 4 通知渠道 | **企业微信 / Telegram / Discord** 三选一，填最小必填项即启用（消息模板保持默认，之后到「传讯法阵」细化） | 下载完成、订阅命中、任务失败都不会推送（可选） |
-| 5 网络与代理 | PROXY、FlareSolverr、JAVDB 接口地址 | **国内直连下海外源基本全「未命中」**，最容易踩的一步 |
+| 5 网络与代理 | PROXY、FlareSolverr（填 TRAWL 地址 `http://trawl:8191`）、JAVDB 接口地址 | **国内直连下海外源基本全「未命中」**，最容易踩的一步 |
 | 6 抓取源 | 每行一个开关直接**启用 / 停用**，再逐源真实抽样自测，区分请求失败 / 解析失败 / 未命中 / 成功 | 自检会报「没有任何启用的数据源」，且不知道哪个源真的能用 |
 | 7 连通自检 | 数据库、调度器、密钥、代理出网、目录可写、媒体服务器、下载器、通知渠道、源配置 | 出问题只能靠猜 |
 
@@ -129,7 +129,7 @@ curl -X POST "http://<IP>:8000/api/v1/users/?username=admin&password=你的密�
 ### 2.3 配完怎么确认真的好了
 
 - **天机台 → 灵源健康度**：可切 24 小时 / 7 天，逐源显示「成功 / 请求失败 / 解析失败 / 真空未命中 / 不可用」四种结果的数量，以及最近失败样本。点每行右侧的烧瓶图标可对单个源做一次真实抽样。
-  - 「请求失败」→ 查代理、FlareSolverr、Cookie、源站风控
+  - 「请求失败」→ 查代理、TRAWL 过盾服务（`http://trawl:8191`）、Cookie、源站风控
   - 「解析失败」→ 页面结构变了，需要更新适配器
   - 「真空未命中」→ 源站可达但该番号确实没有，换番号再测
 - **盈虚鉴（数据覆盖率）** `/coverage`：量化演员头像 / 简介 / 中文名与影片海报 / 简介 / 演员 / 发行日期的缺口，给出可重试条数，并可一键触发演员资料回填任务。
@@ -448,7 +448,7 @@ cron 是五段式（分 时 日 月 周），界面上会实时显示「人话�
 
 **传讯法阵 / 通知**：企业微信、Telegram、Discord 三个渠道，配好后任务结果可推送。
 
-**天道细则 / 系统**：界面命名风格、运行环境（出网代理、验证码求解、数据源接口）、页面 AI 助手、三个 Bot 的访问控制、版本信息（含维护者）。
+**天道细则 / 系统**：界面命名风格、运行环境（出网代理、验证码求解 / TRAWL、数据源接口）、页面 AI 助手、三个 Bot 的访问控制、版本信息（含维护者）。
 
 顶部有**字段搜索**，忘了某个开关在哪一页，直接搜关键词。
 
@@ -588,7 +588,7 @@ X-API-Key: 你的令牌
 | 项 | 说明 |
 |---|---|
 | 出网代理 | 全局抓取代理。也可以在 `.env` 里用 `SCRAPE_PROXY` 设默认值 |
-| 验证码求解 | FlareSolverr 之类服务地址，过盾源用 |
+| 验证码求解 | **TRAWL**（推荐，兼容 FlareSolverr `/v1` 接口，https://github.com/germondai/trawl ）地址，过盾源用。Compose 已内置 `trawl` 服务，填 `http://trawl:8191` |
 | 数据源接口 | 部分源需要额外接口地址 |
 
 ### 字段搜索
@@ -598,6 +598,11 @@ X-API-Key: 你的令牌
 ---
 
 ## 8. 常见问题
+
+**Q：JavLibrary 榜单 / 女修榜抓不到，过盾服务用什么？**
+
+用 **TRAWL**（兼容 FlareSolverr `/v1` 接口，https://github.com/germondai/trawl ）。本仓库 `docker-compose.yml` 已内置 `trawl` 服务（`ghcr.io/germondai/trawl:2.0.1-baseline`，端口 8191），启动后在「设置 → 系统 → 网络与代理」把 FlareSolverr 地址填 `http://trawl:8191`（或单独 `docker run` 后填宿主机 IP:8191）。
+注意：**不要给 TRAWL 设置 `PROXY_URL`**，容器直连出网更容易通过 Cloudflare Turnstile；首次请求冷启动约 15~30 秒属正常。若本机 DNS 对 `www.javlibrary.com` 解析异常，可给容器加 `--add-host www.javlibrary.com:104.21.8.210`。
 
 **Q：登录后一片空白 / 接口 401**
 
