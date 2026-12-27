@@ -2,17 +2,18 @@
 
 > 影视元数据 / 订阅 / 刮削管理面板。Docker 一键部署，前端已内置，无需编译。
 >
-> 维护者：**子不轻言** · 当前版本 **2.4.18**
+> 维护者：**子不轻言** · 当前版本 **2.4.19**
 >
 > Docker Hub：**[zibuqingyan/immortal](https://hub.docker.com/r/zibuqingyan/immortal)**
 > [![Docker Pulls](https://img.shields.io/docker/pulls/zibuqingyan/immortal)](https://hub.docker.com/r/zibuqingyan/immortal)
 > [![Docker Version](https://img.shields.io/docker/v/zibuqingyan/immortal?sort=semver)](https://hub.docker.com/r/zibuqingyan/immortal/tags)
-> [![Image Size](https://img.shields.io/docker/image-size/zibuqingyan/immortal/2.4.18)](https://hub.docker.com/r/zibuqingyan/immortal/tags)
+> [![Image Size](https://img.shields.io/docker/image-size/zibuqingyan/immortal/2.4.19)](https://hub.docker.com/r/zibuqingyan/immortal/tags)
 
 ---
 
 | 观星台 · 库存与来源分布 | 补天阁 · 番号归一与整批撤销 |
 |---|---|
+| 2.4.19 | JavLibrary 榜单抓取超时放宽到 75 秒，修复冷启动过盾超时导致榜单为空 |
 | 2.4.18 | 升级后弹窗提示切换到 TRAWL 过盾服务（附 GitHub 地址）；Compose 与文档新增 TRAWL 服务 |
 | 2.4.17 | 修复 JavLibrary 榜单抓取失败：TRAWL 会话改直连出口 + 超时放宽到 45 秒 |
 | 2.4.16 | 修复部分新片海报只有 147×200 缩略图：小海报兜底改用横版封面重新按右侧裁切 |
@@ -60,13 +61,13 @@ immortal 不负责播放，负责「片子进库之前和之后的所有麻烦�
 ### 方式一：直接拉镜像（推荐）
 
 ```bash
-docker pull zibuqingyan/immortal:2.4.18
+docker pull zibuqingyan/immortal:2.4.19
 ```
 
-然后 `deploy/docker-compose.yml` 里把 `image:` 改成 `zibuqingyan/immortal:2.4.18`，或本地打 tag：
+然后 `deploy/docker-compose.yml` 里把 `image:` 改成 `zibuqingyan/immortal:2.4.19`，或本地打 tag：
 
 ```bash
-docker tag zibuqingyan/immortal:2.4.18 immortal:2.4.18
+docker tag zibuqingyan/immortal:2.4.19 immortal:2.4.19
 ```
 
 ### 方式二：离线包
@@ -76,8 +77,8 @@ docker tag zibuqingyan/immortal:2.4.18 immortal:2.4.18
 ## 三步启动
 
 ```bash
-docker pull zibuqingyan/immortal:2.4.18
-#   或： gunzip -c immortal-2.4.18-image.tar.gz | docker load
+docker pull zibuqingyan/immortal:2.4.19
+#   或： gunzip -c immortal-2.4.19-image.tar.gz | docker load
 cp .env.example .env && vi .env   # 改 MEDIA_DIR 与 POSTGRES_PASSWORD
 docker compose up -d && docker compose ps
 ```
@@ -148,6 +149,7 @@ NFO 必须与视频同名（`ABC-123.mp4` ↔ `ABC-123.nfo`）。
 
 | 版本 | 要点 |
 |---|---|
+| 2.4.19 | JavLibrary 榜单抓取超时放宽到 75 秒（TRAWL 侧上限提到 90 秒），修复冷启动过盾超时 |
 | 2.4.18 | 升级后弹窗提示切换到 TRAWL 过盾服务（附 GitHub 地址）；对外 Compose 内置 `trawl` 服务，文档补充 TRAWL 部署说明 |
 | 2.4.17 | 修复 JavLibrary 榜单/女修榜抓取失败：TRAWL 会话不再绑定代理出口，直连过盾并把请求超时放宽到 45 秒 |
 | 2.4.16 | **多演员目录规则对齐 MDC 存量**：演员名用逗号拼成一个目录（`A,B/番号`），4 人及以上统一进 `多人作品`，不再生成多级演员目录；重新刮削改为更新原记录，不再每次新增；修复重刮「整理未执行」——源文件已被上一轮整理搬走时自动定位库内现有视频继续整理，不再出现同一番号两条；手机端底部导航按 6 项等分，「更多」按钮不再被裁 |
